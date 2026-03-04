@@ -38,6 +38,18 @@ class ProfileController extends Controller
     }
 
     /**
+     * Update notification preferences.
+     */
+    public function updateNotificationPreferences(Request $request): RedirectResponse
+    {
+        $request->user()->update([
+            'notify_on_contact' => $request->boolean('notify_on_contact'),
+        ]);
+
+        return Redirect::route('profile.edit')->with('status', 'notification-preferences-updated');
+    }
+
+    /**
      * Delete the user's account.
      */
     public function destroy(Request $request): RedirectResponse

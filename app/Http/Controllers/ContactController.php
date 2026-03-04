@@ -42,7 +42,13 @@ class ContactController extends Controller
             'status' => ContactMessage::STATUS_NEW,
         ]);
 
-        NotifyAdminJob::dispatch($message);
+        $admins = \App\Models\User::where('is_admin', true)
+            ->where('notify_on_contact', true)
+            ->get();
+
+        foreach ($admins as $admin) {
+            NotifyAdminJob::dispatch($message, $admin->email);
+        }
 
         return redirect()->route('contact.success');
     }

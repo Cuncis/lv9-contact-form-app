@@ -23,6 +23,16 @@ Route::get('/dashboard', fn() => redirect()->route('admin.messages.index'))
     ->middleware(['auth'])
     ->name('dashboard');
 
+// ── PROFILE ───────────────────────────────────────────────────────────────────
+Route::middleware('auth')->group(function () {
+    Route::get('/profile',    [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile',  [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::patch('/profile/notification-preferences', [ProfileController::class, 'updateNotificationPreferences'])
+        ->name('profile.notification-preferences');
+});
+
 // ── ADMIN — protected by auth + admin middleware ───────────────────────────────
 // Laravel 12: register 'admin' alias in bootstrap/app.php (see Middleware file)
 Route::prefix('admin')

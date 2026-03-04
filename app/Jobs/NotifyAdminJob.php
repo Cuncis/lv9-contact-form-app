@@ -23,15 +23,13 @@ class NotifyAdminJob implements ShouldQueue
     public int $backoff = 60;
 
     public function __construct(
-        public readonly ContactMessage $message, // readonly = PHP 8.1+ promoted property
+        public readonly ContactMessage $message,
+        public readonly string $adminEmail,
     ) {}
 
     public function handle(): void
     {
-        // Get admin email from config — falls back to APP_URL domain
-        $adminEmail = config('mail.admin_email', config('app.admin_email', 'admin@example.com'));
-
-        Mail::to($adminEmail)->send(new NewContactMessageMail($this->message));
+        Mail::to($this->adminEmail)->send(new NewContactMessageMail($this->message));
     }
 
     // What to do if job fails after all retries
