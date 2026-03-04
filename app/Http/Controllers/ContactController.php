@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\ContactFormRequest;
+use App\Jobs\NotifyAdminJob;
+use App\Models\ContactMessage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+
+use function Ramsey\Uuid\v1;
+
+class ContactController extends Controller
+{
+    public function create()
+    {
+        return view('contact.create');
+    }
+
+    public function store(ContactFormRequest $request)
+    {
+        $rateLimitKey = 'contact|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, maxAttempts: 3)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+            return response()->json([
+                'message' => "Too many attempts. Please try again in {$seconds} seconds."
+            ], 429);
+        }
+
+        RateLimiter::hit($rateLimitKey, 600); // 10 minutes decay
+
+        if ($request->filled('hp_field')) {
+            // Honeypot field is filled, likely a bot. Silently ignore.
+            return redirect()->route('contact.success');
+        }
+
+        $message = ContactMessage::create([
+            ...$request->validated(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'status' => ContactMessage::STATUS_NEW,
+        ]);
+
+        NotifyAdminJob::dispatch($message);
+
+        return redirect()->route('contact.success');
+    }
+
+    public function success(Request $request)
+    {
+        return view('contact.success');
+    }
+}
