@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactFormRequest;
 use App\Jobs\NotifyAdminJob;
+use App\Mail\ContactAutoReplyMail;
 use App\Models\ContactMessage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -49,6 +51,10 @@ class ContactController extends Controller
         foreach ($admins as $admin) {
             NotifyAdminJob::dispatch($message, $admin->email);
         }
+
+        // Send auto-reply confirmation to the submitter
+        Mail::to($message->email, $message->name)
+            ->queue(new ContactAutoReplyMail($message));
 
         return redirect()->route('contact.success');
     }
