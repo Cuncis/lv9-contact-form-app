@@ -24,7 +24,7 @@
 
         {{-- Form --}}
         <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-7">
-            <form action="{{ route('contact.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('contact.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
 
                 {{-- Honeypot: hidden field bots will fill, humans won't see --}}
@@ -39,7 +39,7 @@
                         <label class="block text-xs font-semibold text-white/60 uppercase tracking-wider mb-1.5">Name
                             *</label>
                         <input type="text" name="name" value="{{ old('name') }}" placeholder="Jane Smith" class="w-full bg-white/10 border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/40 transition
-                                      {{ $errors->has('name') ? 'border-red-400/60' : 'border-white/20' }}">
+                                          {{ $errors->has('name') ? 'border-red-400/60' : 'border-white/20' }}">
                         @error('name')
                             <p class="text-red-300 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -49,7 +49,7 @@
                         <label class="block text-xs font-semibold text-white/60 uppercase tracking-wider mb-1.5">Email
                             *</label>
                         <input type="email" name="email" value="{{ old('email') }}" placeholder="you@example.com" class="w-full bg-white/10 border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/40 transition
-                                      {{ $errors->has('email') ? 'border-red-400/60' : 'border-white/20' }}">
+                                          {{ $errors->has('email') ? 'border-red-400/60' : 'border-white/20' }}">
                         @error('email')
                             <p class="text-red-300 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -61,7 +61,7 @@
                     <label class="block text-xs font-semibold text-white/60 uppercase tracking-wider mb-1.5">Subject
                         *</label>
                     <input type="text" name="subject" value="{{ old('subject') }}" placeholder="How can we help?" class="w-full bg-white/10 border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/40 transition
-                                  {{ $errors->has('subject') ? 'border-red-400/60' : 'border-white/20' }}">
+                                      {{ $errors->has('subject') ? 'border-red-400/60' : 'border-white/20' }}">
                     @error('subject')
                         <p class="text-red-300 text-xs mt-1">{{ $message }}</p>
                     @enderror
@@ -74,8 +74,23 @@
                     </label>
                     <textarea name="body" rows="5" placeholder="Tell us what you need..."
                         class="w-full bg-white/10 border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/40 transition resize-none
-                                     {{ $errors->has('body') ? 'border-red-400/60' : 'border-white/20' }}">{{ old('body') }}</textarea>
+                                         {{ $errors->has('body') ? 'border-red-400/60' : 'border-white/20' }}">{{ old('body') }}</textarea>
                     @error('body')
+                        <p class="text-red-300 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Attachment (optional) --}}
+                <div>
+                    <label class="block text-xs font-semibold text-white/60 uppercase tracking-wider mb-1.5">
+                        Attachment <span class="font-normal normal-case text-white/30">(optional, max 5 MB)</span>
+                    </label>
+                    <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.txt,.zip"
+                        class="w-full text-sm text-white/70 file:mr-4 file:py-2 file:px-4
+                                   file:rounded-lg file:border-0 file:text-xs file:font-semibold
+                                   file:bg-white/20 file:text-white hover:file:bg-white/30 transition
+                                   {{ $errors->has('attachment') ? 'border border-red-400/60 rounded-xl p-1' : '' }}">
+                    @error('attachment')
                         <p class="text-red-300 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>

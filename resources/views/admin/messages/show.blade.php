@@ -57,7 +57,7 @@
 
                         @php $color = $message->statusColor(); @endphp
                         <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full
-                            bg-{{ $color }}-100 text-{{ $color }}-700">
+                                            bg-{{ $color }}-100 text-{{ $color }}-700">
                             {{ $message->statusLabel() }}
                         </span>
                     </div>
@@ -67,6 +67,31 @@
                     {{-- Body --}}
                     <div class="text-slate-700 leading-relaxed whitespace-pre-wrap text-sm">{{ $message->body }}</div>
                 </div>
+
+                {{-- Attachment card --}}
+                @if ($message->attachment_path)
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Attachment</p>
+
+                        @php
+                            $ext = strtolower(pathinfo($message->attachment_original_name ?? $message->attachment_path, PATHINFO_EXTENSION));
+                            $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                            $url = asset('storage/' . $message->attachment_path);
+                        @endphp
+
+                        @if ($isImage)
+                            <a href="{{ $url }}" target="_blank">
+                                <img src="{{ $url }}" alt="{{ $message->attachment_original_name }}"
+                                    class="max-h-64 rounded-xl border border-slate-200 object-contain mb-3">
+                            </a>
+                        @endif
+
+                        <a href="{{ $url }}" target="_blank" download="{{ $message->attachment_original_name }}"
+                            class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+                            📎 {{ $message->attachment_original_name ?? basename($message->attachment_path) }}
+                        </a>
+                    </div>
+                @endif
 
                 {{-- Meta card --}}
                 <div class="bg-white border border-slate-200 rounded-2xl p-5">

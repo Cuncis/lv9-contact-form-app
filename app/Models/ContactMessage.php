@@ -21,6 +21,8 @@ class ContactMessage extends Model
         'read_at',
         'status',
         'admin_note',
+        'attachment_path',
+        'attachment_original_name',
     ];
 
     protected $casts = [

@@ -37,11 +37,21 @@ class ContactController extends Controller
             return redirect()->route('contact.success');
         }
 
+        $attachmentPath = null;
+        $attachmentOriginalName = null;
+        if ($request->hasFile('attachment') && $request->file('attachment')->isValid()) {
+            $file = $request->file('attachment');
+            $attachmentPath = $file->store('attachments', 'public');
+            $attachmentOriginalName = $file->getClientOriginalName();
+        }
+
         $message = ContactMessage::create([
-            ...$request->validated(),
+            ...$request->safe()->except('attachment'),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'status' => ContactMessage::STATUS_NEW,
+            'attachment_path' => $attachmentPath,
+            'attachment_original_name' => $attachmentOriginalName,
         ]);
 
         $admins = \App\Models\User::where('is_admin', true)

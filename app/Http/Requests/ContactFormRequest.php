@@ -21,6 +21,14 @@ class ContactFormRequest extends FormRequest
             // Honeypot field — bots fill it, humans leave it empty
             // If filled, we silently ignore (not a validation failure, just discard)
             'hp_field' => 'sometimes|max:0',
+
+            // Optional file attachment: images, pdf, docs — max 5 MB
+            'attachment' => [
+                'nullable',
+                'file',
+                'max:5120', // 5 MB
+                'mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,txt,zip',
+            ],
         ];
     }
 
